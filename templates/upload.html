@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card">
+  <form action="{{ url_for('analyze') }}" method="post" enctype="multipart/form-data">
+    <label class="label">Upload Resume (PDF/DOCX/TXT)</label>
+    <input type="file" name="resume" accept=".pdf,.docx,.txt" required>
+    <label class="label">Target Role</label>
+    <select name="role">
+      <option value="Auto-detect">Auto-detect</option>
+      {% for r in roles %}
+      <option value="{{ r }}">{{ r }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Analyze</button>
+  </form>
+</section>
+{% endblock %}

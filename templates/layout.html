@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Smart Resume Analyzer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Smart Resume Analyzer</h1>
+      <p class="subtitle">From-scratch TF‑IDF + Naive Bayes + Rule-based Scoring</p>
+    </header>
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+    <footer>
+      <p>Built for students — customize roles, skills, and scoring logic as needed.</p>
+    </footer>
+  </div>
+</body>
+</html>

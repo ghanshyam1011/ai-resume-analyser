@@ -1,0 +1,5 @@
+{
+  "Web Developer": "Builds responsive web applications using HTML, CSS, JavaScript, and frameworks like React. Works with Node.js/Express to create REST APIs and integrates databases such as MongoDB. Familiar with Git and modern tooling.",
+  "Data Analyst": "Analyzes datasets using Python, Pandas, and SQL. Builds dashboards in Power BI or Excel, applies statistics to derive insights, and creates clear data visualizations with Matplotlib or similar libraries.",
+  "Software Tester": "Designs and executes manual and automated test cases. Uses Selenium for UI automation, tracks bugs with JIRA, performs API testing with Postman, and ensures software quality through thorough validation."
+}

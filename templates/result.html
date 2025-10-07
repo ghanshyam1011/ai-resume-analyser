@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card">
+  <h2>Results</h2>
+  <div class="grid">
+    <div>
+      <p><strong>Selected role:</strong> {{ result.selected_role }}</p>
+      <p><strong>Auto-detected role:</strong> {{ result.auto_detected_role }} (conf={{ result.auto_detect_confidence }})</p>
+      <p><strong>Score:</strong> {{ result.score }}/100</p>
+      <p><strong>Similarity to role:</strong> {{ result.similarity_to_role }}</p>
+      <p><strong>Skill coverage:</strong> {{ result.skill_coverage }}</p>
+      <p><strong>Sections found:</strong> {{ result.sections_found | join(", ") }}</p>
+    </div>
+    <div>
+      <h3>Matched Skills</h3>
+      <p>{{ result.matched_skills | join(", ") if result.matched_skills else "None" }}</p>
+      <h3>Missing Skills</h3>
+      <p>{{ result.missing_skills | join(", ") if result.missing_skills else "None" }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Recommendations</h2>
+  <ul>
+    {% for r in result.recommendations %}
+      <li>{{ r }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

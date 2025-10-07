@@ -1,0 +1,38 @@
+{
+  "Web Developer": [
+    "html",
+    "css",
+    "javascript",
+    "react",
+    "node.js",
+    "node",
+    "express",
+    "mongodb",
+    "git",
+    "rest",
+    "api",
+    "bootstrap"
+  ],
+  "Data Analyst": [
+    "python",
+    "pandas",
+    "numpy",
+    "sql",
+    "power bi",
+    "excel",
+    "statistics",
+    "data visualization",
+    "matplotlib",
+    "seaborn"
+  ],
+  "Software Tester": [
+    "manual testing",
+    "automation",
+    "selenium",
+    "test cases",
+    "jira",
+    "bug tracking",
+    "api testing",
+    "postman"
+  ]
+}
