@@ -20,7 +20,9 @@ def compute_score_and_feedback(similarity, coverage, sections, missing_skills):
 
     recs = []
     if missing_skills:
-        mshow = ", ".join(missing_skills[:8])
+        # Convert set to list and take first 8 items
+        missing_skills_list = list(missing_skills)[:8]
+        mshow = ", ".join(missing_skills_list)
         recs.append(f"Add or demonstrate skills: {mshow}.")
     if "projects" not in keys:
         recs.append("Include a Projects section with 2–3 bullet points per project highlighting your role, stack, and outcomes.")

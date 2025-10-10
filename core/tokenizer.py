@@ -1,55 +1,116 @@
-import re, os
+import re
+import os
+import nltk
+from nltk.stem import WordNetLemmatizer
+from nltk.corpus import stopwords
+from nltk.tokenize import word_tokenize
+from typing import List, Set, Tuple
+import spacy
 
-# Load stopwords from file next to this module
-STOPWORDS = set()
+# Download required NLTK data
 try:
-    HERE = os.path.dirname(os.path.abspath(__file__))
-    with open(os.path.join(HERE, "stopwords.txt"), "r", encoding="utf-8") as f:
-        for line in f:
-            w = line.strip()
-            if w:
-                STOPWORDS.add(w)
-except Exception:
-    # fallback minimal set
-    STOPWORDS = {"the","is","are","a","an","and","of","to","in","on","for","with","by","as","at","from","that","this","it","be","or"}
+    nltk.data.find('tokenizers/punkt')
+    nltk.data.find('corpora/stopwords')
+    nltk.data.find('corpora/wordnet')
+except LookupError:
+    nltk.download('punkt')
+    nltk.download('stopwords')
+    nltk.download('wordnet')
 
-TOKEN_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9\-\+\.\#]*")
+# Initialize spaCy for better NER and lemmatization
+try:
+    nlp = spacy.load('en_core_web_sm', disable=['parser', 'ner'])
+except OSError:
+    import subprocess
+    import sys
+    subprocess.check_call([sys.executable, "-m", "spacy", "download", "en_core_web_sm"])
+    nlp = spacy.load('en_core_web_sm', disable=['parser', 'ner'])
 
-def simple_lemmatize(token: str) -> str:
-    '''
-    Very small heuristic lemmatizer: strips common suffixes if reasonable.
-    '''
-    t = token.lower()
-    # Do not strip short tokens
-    if len(t) <= 3:
-        return t
+# Initialize lemmatizer
+lemmatizer = WordNetLemmatizer()
 
-    # common verb forms
-    for suf in ["ing", "ed", "ies"]:
-        if t.endswith(suf) and len(t) > len(suf) + 2:
-            if suf == "ies":
-                return t[:-3] + "y"
-            return t[:-len(suf)]
-    # plural s/es
-    if t.endswith("es") and len(t) > 4:
-        return t[:-2]
-    if t.endswith("s") and len(t) > 3 and not t.endswith(("ss","us")):
-        return t[:-1]
-    return t
+# Enhanced stopwords with NLTK's stopwords and additional technical terms
+STOPWORDS = set(stopwords.words('english')) | {
+    'etc', 'eg', 'ie', 'cf', 'mr', 'mrs', 'ms', 'dr', 'prof', 'inc', 'ltd',
+    'llc', 'co', 'corp', 'jan', 'feb', 'mar', 'apr', 'jun', 'jul', 'aug',
+    'sep', 'oct', 'nov', 'dec', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'
+}
 
-def tokenize(text: str):
-    return TOKEN_PATTERN.findall(text or "")
+# Enhanced token pattern to handle more cases
+TOKEN_PATTERN = re.compile(
+    r"(?:[A-Za-z]+\.)+[A-Za-z]+|\b\d+(?:\.\d+)?%?\b|\b(?:[A-Za-z0-9][-.#]?)+",
+    re.UNICODE
+)
 
-def preprocess_text(text: str):
-    tokens = tokenize(text or "")
-    norm = []
-    for tok in tokens:
-        t = simple_lemmatize(tok)
-        # keep tokens like c++, .net, but stopword-filter after lemmatize
-        if t not in STOPWORDS and len(t) >= 2:
-            norm.append(t)
-    return norm
+def lemmatize_text(text: str) -> str:
+    """Lemmatize text using spaCy for better accuracy."""
+    doc = nlp(text.lower())
+    return ' '.join([token.lemma_ for token in doc])
 
-def join_for_vectorizer(tokens):
-    # Join tokens back to a space-separated string for vectorizer
-    return " ".join(tokens)
+def tokenize(text: str) -> List[str]:
+    """Tokenize text with enhanced pattern matching."""
+    if not text:
+        return []
+    return TOKEN_PATTERN.findall(text)
+
+def preprocess_text(text: str) -> List[str]:
+    """
+    Preprocess text by:
+    1. Converting to lowercase
+    2. Tokenizing
+    3. Removing stopwords and short tokens
+    4. Lemmatizing
+    """
+    if not text:
+        return []
+    
+    # Basic cleaning
+    text = re.sub(r'\s+', ' ', text.strip())
+    
+    # Tokenize
+    tokens = tokenize(text)
+    
+    # Process tokens
+    processed_tokens = []
+    for token in tokens:
+        # Skip short tokens and stopwords
+        if len(token) <= 1 or token.lower() in STOPWORDS:
+            continue
+            
+        # Handle special cases like C++, .NET, etc.
+        if any(c in token for c in '+.#'):
+            processed_tokens.append(token.lower())
+            continue
+            
+        # Lemmatize and add if not a stopword
+        lemma = lemmatizer.lemmatize(token.lower())
+        processed_tokens.append(lemma)
+    
+    return processed_tokens
+
+def join_for_vectorizer(tokens: List[str]) -> str:
+    """Join tokens for vectorizer input."""
+    return ' '.join(tokens) if tokens else ''
+
+def extract_skills(text: str, skills_vocab: Set[str]) -> List[str]:
+    """Extract skills from text using a vocabulary of known skills."""
+    if not text or not skills_vocab:
+        return []
+    
+    # Preprocess text and find matching skills
+    tokens = preprocess_text(text)
+    found_skills = set()
+    
+    # Check for exact matches
+    for skill in skills_vocab:
+        if skill.lower() in text.lower():
+            found_skills.add(skill)
+    
+    # Check for n-grams (up to 3 words)
+    for n in range(2, 4):
+        for i in range(len(tokens) - n + 1):
+            ngram = ' '.join(tokens[i:i+n])
+            if ngram in skills_vocab:
+                found_skills.add(ngram)
+    
+    return sorted(found_skills)

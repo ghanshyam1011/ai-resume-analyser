@@ -1,17 +1,54 @@
 {% extends "layout.html" %}
 {% block content %}
-<section class="card">
-  <form action="{{ url_for('analyze') }}" method="post" enctype="multipart/form-data">
-    <label class="label">Upload Resume (PDF/DOCX/TXT)</label>
-    <input type="file" name="resume" accept=".pdf,.docx,.txt" required>
-    <label class="label">Target Role</label>
-    <select name="role">
-      <option value="Auto-detect">Auto-detect</option>
-      {% for r in roles %}
-      <option value="{{ r }}">{{ r }}</option>
-      {% endfor %}
-    </select>
-    <button type="submit">Analyze</button>
-  </form>
-</section>
+<main class="upload-container">
+  <section class="card upload-card">
+    <div class="upload-header">
+      <h1>Resume Analysis</h1>
+      <p>Upload your resume to get detailed analysis and recommendations</p>
+    </div>
+    
+    <form action="{{ url_for('analyze') }}" method="post" enctype="multipart/form-data" class="upload-form">
+      <div class="form-group file-upload-container">
+        <span class="file-name">Choose your resume file</span>
+        <div class="file-upload-wrapper">
+          <input type="file" name="resume" id="resume" class="file-input" accept=".pdf,.docx,.txt" required>
+          <label for="resume" class="file-upload-label">
+            <!-- <span class="upload-icon">📄</span> -->
+            <!-- <span class="file-name">Choose your resume file</span> -->
+            <!-- <span class="browse-btn">Browse Files</span> -->
+          </label>
+          <div class="file-types">Supported formats: PDF, DOCX, TXT</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="role" class="form-label">Target Role</label>
+        <div class="select-wrapper">
+          <select name="role" id="role" class="form-select">
+            <option value="Auto-detect">Auto-detect (Recommended)</option>
+            {% for r in roles %}
+            <option value="{{ r }}">{{ r }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-analyze">
+          <span class="btn-icon" aria-hidden="true">🔍</span>
+          <span class="btn-text">Analyze Resume</span>
+          <span class="btn-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<script>
+  // Update file name display when a file is selected
+  document.getElementById('resume').addEventListener('change', function(e) {
+    const fileName = e.target.files[0] ? e.target.files[0].name : 'Choose your resume file';
+    document.querySelector('.file-name').textContent = fileName;
+  });
+</script>
 {% endblock %}

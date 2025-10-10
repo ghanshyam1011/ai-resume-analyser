@@ -1,31 +1,104 @@
+<!DOCTYPE html>
 {% extends "layout.html" %}
 {% block content %}
-<section class="card">
-  <h2>Results</h2>
-  <div class="grid">
-    <div>
-      <p><strong>Selected role:</strong> {{ result.selected_role }}</p>
-      <p><strong>Auto-detected role:</strong> {{ result.auto_detected_role }} (conf={{ result.auto_detect_confidence }})</p>
-      <p><strong>Score:</strong> {{ result.score }}/100</p>
-      <p><strong>Similarity to role:</strong> {{ result.similarity_to_role }}</p>
-      <p><strong>Skill coverage:</strong> {{ result.skill_coverage }}</p>
-      <p><strong>Sections found:</strong> {{ result.sections_found | join(", ") }}</p>
-    </div>
-    <div>
-      <h3>Matched Skills</h3>
-      <p>{{ result.matched_skills | join(", ") if result.matched_skills else "None" }}</p>
-      <h3>Missing Skills</h3>
-      <p>{{ result.missing_skills | join(", ") if result.missing_skills else "None" }}</p>
-    </div>
+<main class="result-container">
+  <div class="result-header">
+    <h1>Resume Analysis Results</h1>
   </div>
-</section>
 
-<section class="card">
-  <h2>Recommendations</h2>
-  <ul>
-    {% for r in result.recommendations %}
-      <li>{{ r }}</li>
-    {% endfor %}
-  </ul>
-</section>
+  <section class="card result-summary">
+    <div class="score-display">
+      <div class="score-circle" role="progressbar" aria-valuenow="{{ result.score }}" aria-valuemin="0" aria-valuemax="100">
+        <span class="score-value">{{ result.score }}</span>
+        <span class="score-total">/100</span>
+      </div>
+      <div class="score-details">
+        <h2>Resume Score</h2>
+        <div class="role-info">
+          <span class="label">Selected Role:</span>
+          <span class="value">{{ result.selected_role }}</span>
+        </div>
+        <div class="role-info">
+          <span class="label">Auto-detected Role:</span>
+          <span class="value">{{ result.auto_detected_role }} <span class="confidence">{{ "%0.1f"|format(result.auto_detect_confidence * 100) }}% match</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric">
+        <div class="metric-value">{{ "%0.1f"|format(result.similarity_to_role * 100) }}%</div>
+        <div class="metric-label">Role Match</div>
+        <div class="metric-bar">
+          <div class="metric-progress" style="width: {{ result.similarity_to_role * 100 }}%;"></div>
+        </div>
+      </div>
+      <div class="metric">
+        <div class="metric-value">{{ "%0.1f"|format(result.skill_coverage * 100) }}%</div>
+        <div class="metric-label">Skill Coverage</div>
+        <div class="metric-bar">
+          <div class="metric-progress" style="width: {{ result.skill_coverage * 100 }}%;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="skills-container">
+    <section class="card skills-card">
+      <h3>Matched Skills</h3>
+      {% if result.matched_skills %}
+        <ul class="skill-list">
+          {% for skill in result.matched_skills %}
+            <li><span class="skill-tag matched">{{ skill }}</span></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-state">
+          <p>No skills matched the selected role.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="card skills-card">
+      <h3>Missing Skills</h3>
+      {% if result.missing_skills %}
+        <ul class="skill-list">
+          {% for skill in result.missing_skills %}
+            <li><span class="skill-tag missing">{{ skill }}</span></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-state">
+          <p>Great job! No missing skills for this role.</p>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <section class="card recommendations">
+    <h3>Recommendations to Improve</h3>
+    {% if result.recommendations %}
+      <ul class="recommendations-list">
+        {% for rec in result.recommendations %}
+          <li class="recommendation-item">
+            <span class="recommendation-text">{{ rec }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">
+        <p>Your resume looks great! No specific recommendations at this time.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <div class="action-buttons">
+    <a href="{{ url_for('index') }}" class="btn btn-primary">
+      <span class="btn-text">Analyze Another Resume</span>
+    </a>
+    <button type="button" onclick="window.print()" class="btn btn-secondary">
+      <span class="btn-text">Print Results</span>
+    </button>
+  </div>
+</main>
 {% endblock %}
